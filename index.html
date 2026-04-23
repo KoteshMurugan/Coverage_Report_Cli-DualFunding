@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CLN Dual-Funding Coverage — Smite · SoB 2026</title>
+<style>
+  :root{
+    --bg:#0f1419;
+    --panel:#161b22;
+    --panel-2:#1c232c;
+    --border:#2a3441;
+    --text:#e6edf3;
+    --muted:#8b949e;
+    --accent:#f7931a;          /* bitcoin orange */
+    --accent-soft:rgba(247,147,26,.12);
+    --high:#3fb950;
+    --mid:#d29922;
+    --low:#f85149;
+    --link:#58a6ff;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#f6f8fa;
+      --panel:#ffffff;
+      --panel-2:#f0f3f7;
+      --border:#d8dee4;
+      --text:#1f2328;
+      --muted:#59636e;
+      --accent:#cc6d00;
+      --accent-soft:rgba(204,109,0,.08);
+      --high:#1a7f37;
+      --mid:#9a6700;
+      --low:#cf222e;
+      --link:#0969da;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+  header.hero{
+    padding:2rem 2rem 1.75rem;
+    background:linear-gradient(135deg,var(--panel) 0%,var(--panel-2) 100%);
+    border:1px solid var(--border);
+    border-radius:14px;
+    margin-bottom:1.5rem;
+  }
+  .eyebrow{
+    display:inline-block;
+    font-size:.75rem;
+    font-weight:600;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--accent);
+    background:var(--accent-soft);
+    padding:.3rem .7rem;
+    border-radius:99px;
+    margin-bottom:.9rem;
+  }
+  h1{
+    font-size:clamp(1.6rem,3.2vw,2.1rem);
+    margin:0 0 .4rem;
+    font-weight:700;
+    letter-spacing:-.01em;
+  }
+  .sub{color:var(--muted);font-size:1.02rem;margin:0}
+  .intro{
+    margin:1.25rem 0 0;
+    padding:1rem 1.2rem;
+    background:var(--panel-2);
+    border-left:3px solid var(--accent);
+    border-radius:8px;
+    font-size:.96rem;
+    color:var(--text);
+  }
+  .intro strong{color:var(--text)}
+
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:.75rem;
+    margin:1.5rem 0;
+  }
+  .stat{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:.9rem 1rem;
+  }
+  .stat .k{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+  .stat .v{font-size:1.35rem;font-weight:700;margin-top:.2rem;color:var(--text)}
+  .stat .v small{font-size:.75rem;font-weight:500;color:var(--muted);margin-left:.3rem}
+
+  section{margin:2rem 0}
+  h2{
+    font-size:1.25rem;
+    margin:0 0 .9rem;
+    font-weight:650;
+    letter-spacing:-.005em;
+    padding-bottom:.4rem;
+    border-bottom:1px solid var(--border);
+  }
+
+  .files{display:flex;flex-direction:column;gap:.65rem}
+  .file{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:1rem 1.15rem;
+    transition:border-color .15s, transform .05s;
+  }
+  .file:hover{border-color:var(--accent)}
+  .file:active{transform:translateY(1px)}
+  .file-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:1rem;
+    flex-wrap:wrap;
+    margin-bottom:.55rem;
+  }
+  .file-name{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.98rem;font-weight:600}
+  .file-name a{color:var(--link);text-decoration:none}
+  .file-name a:hover{text-decoration:underline}
+  .file-note{color:var(--muted);font-size:.86rem;margin:0 0 .75rem}
+
+  .metrics{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:.7rem .9rem;
+  }
+  .metric{font-size:.82rem}
+  .metric-label{color:var(--muted);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;font-weight:600;margin-bottom:.25rem;display:flex;justify-content:space-between}
+  .metric-label span:last-child{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+  .bar{height:6px;background:var(--panel-2);border-radius:99px;overflow:hidden;position:relative}
+  .bar-fill{height:100%;border-radius:99px;transition:width .3s ease}
+  .pct-high .bar-fill{background:var(--high)}
+  .pct-mid  .bar-fill{background:var(--mid)}
+  .pct-low  .bar-fill{background:var(--low)}
+  .pct-high .metric-label span:last-child{color:var(--high)}
+  .pct-mid  .metric-label span:last-child{color:var(--mid)}
+  .pct-low  .metric-label span:last-child{color:var(--low)}
+  .raw{color:var(--muted);font-size:.7rem;font-variant-numeric:tabular-nums;margin-top:.2rem}
+
+  .legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:1rem;
+    padding:.9rem 1.1rem;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    font-size:.88rem;
+    color:var(--muted);
+  }
+  .legend .dot{display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:.4rem;vertical-align:middle}
+
+  .callout{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:1.1rem 1.25rem;
+  }
+  .callout p{margin:.4rem 0}
+  .callout ul{margin:.5rem 0 0;padding-left:1.2rem}
+  .callout li{margin:.35rem 0}
+  .callout code, p code{
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    padding:.08rem .4rem;
+    border-radius:4px;
+    font-size:.88em;
+  }
+
+  .links{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.6rem}
+  .links a{
+    display:inline-flex;align-items:center;gap:.4rem;
+    padding:.5rem .85rem;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    color:var(--link);
+    text-decoration:none;
+    font-size:.9rem;
+    transition:border-color .15s;
+  }
+  .links a:hover{border-color:var(--accent)}
+
+  footer{
+    margin-top:2.5rem;
+    padding-top:1.25rem;
+    border-top:1px solid var(--border);
+    color:var(--muted);
+    font-size:.82rem;
+  }
+  footer code{font-size:.85em}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="eyebrow">Summer of Bitcoin 2026 · Smite</span>
+    <h1>CLN Dual-Funding Coverage Report</h1>
+    <p class="sub">A curated view of the files reachable from the BOLT 2 interactive-tx (dual-funding) protocol.</p>
+    <div class="intro">
+      This page shows a <strong>curated subset</strong> of the full LLVM source-coverage report —
+      filtered to the <strong>9 source files reachable from the BOLT 2 interactive-tx (dual-funding)
+      protocol</strong>. The full CLN codebase has 529 source files; the rest (<em>gossipd, hsmd,
+      plugins, channeld HTLC logic, openingd legacy single-funding, etc.</em>) are unreachable from
+      a peer-message harness and are not relevant here.
+    </div>
+  </header>
+
+  <section>
+    <div class="stats">
+      <div class="stat"><div class="k">Fuzzer</div><div class="v">AFL++ Nyx<small>KVM snapshot</small></div></div>
+      <div class="stat"><div class="k">Target</div><div class="v">CLN v25.12.1<small>+0001–0004</small></div></div>
+      <div class="stat"><div class="k">Run time</div><div class="v">~17.5<small>hours</small></div></div>
+      <div class="stat"><div class="k">Corpus</div><div class="v">603<small>inputs</small></div></div>
+      <div class="stat"><div class="k">Edges found</div><div class="v">15,129</div></div>
+      <div class="stat"><div class="k">Crashes</div><div class="v">0<small>patched</small></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Coverage by file</h2>
+
+    <div class="legend" style="margin-bottom:.9rem">
+      <span><span class="dot" style="background:var(--high)"></span>High (≥60%) — harness reaches intended paths</span>
+      <span><span class="dot" style="background:var(--mid)"></span>Partial (25–60%) — error/opener-only/feature-gated paths</span>
+      <span><span class="dot" style="background:var(--low)"></span>Low (&lt;25%) — needs a different scenario</span>
+    </div>
+
+    <div class="files">
+
+      <div class="file">
+        <div class="file-head">
+          <div class="file-name"><a href="coverage/cln/openingd/dualopend.c.html">openingd/dualopend.c</a></div>
+        </div>
+        <p class="file-note">Main dual-funding state machine in CLN — all interactive-tx logic lives here.</p>
+        <div class="metrics">
+          <div class="metric pct-high">
+            <div class="metric-label"><span>Function</span><span>65.62%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:65.62%"></div></div>
+            <div class="raw">42 / 64</div>
+          </div>
+          <div class="metric pct-mid">
+            <div class="metric-label"><span>Line</span><span>43.54%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:43.54%"></div></div>
+            <div class="raw">1267 / 2910</div>
+          </div>
+          <div class="metric pct-mid">
+            <div class="metric-label"><span>Region</span><span>44.52%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:44.52%"></div></div>
+            <div class="raw">927 / 2082</div>
+          </div>
+          <div class="metric pct-mid">
+            <div class="metric-label"><span>Branch</span><span>41.32%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:41.32%"></div></div>
+            <div class="raw">452 / 1094</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="file">
+        <div class="file-head">
+          <div class="file-name"><a href="coverage/cln/openingd/dualopend_wiregen.c.html">openingd/dualopend_wiregen.c</a></div>
+        </div>
+        <p class="file-note">Auto-generated codecs for dualopend ↔ lightningd messages.</p>
+        <div class="metrics">
+          <div class="metric pct-mid">
+            <div class="metric-label"><span>Function</span><span>45.83%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:45.83%"></div></div>
+            <div class="raw">33 / 72</div>
+          </div>
+          <div class="metric pct-mid">
+            <div class="metric-label"><span>Line</span><span>39.02%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:39.02%"></div></div>
+            <div class="raw">391 / 1002</div>
+          </div>
+          <div class="metric pct-mid">
+            <div class="metric-label"><span>Region</span><span>33.73%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:33.73%"></div></div>
+            <div class="raw">253 / 750</div>
+          </div>
+          <div class="metric pct-mid">
+            <div class="metric-label"><span>Branch</span><span>28.04%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:28.04%"></div></div>
+            <div class="raw">83 / 296</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="file">
+        <div class="file-head">
+          <div class="file-name"><a href="coverage/cln/openingd/openingd_wiregen.c.html">openingd/openingd_wiregen.c</a></div>
+        </div>
+        <p class="file-note">Shared opening codecs (single + dual funding).</p>
+        <div class="metrics">
+          <div class="metric pct-low">
+            <div class="metric-label"><span>Function</span><span>0.00%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:0%"></div></div>
+            <div class="raw">0 / 26</div>
+          </div>
+          <div class="metric pct-low">
+            <div class="metric-label"><span>Line</span><span>0.00%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:0%"></div></div>
+            <div class="raw">0 / 465</div>
+          </div>
+          <div class="metric pct-low">
+            <div class="metric-label"><span>Region</span><span>0.00%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:0%"></div></div>
+            <div class="raw">0 / 330</div>
+          </div>
+          <div class="metric pct-low">
+            <div class="metric-label"><span>Branch</span><span>0.00%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:0%"></div></div>
+            <div class="raw">0 / 126</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="file">
+        <div class="file-head">
+          <div class="file-name"><a href="coverage/cln/bitcoin/psbt.c.html">bitcoin/psbt.c</a></div>
+        </div>
+        <p class="file-note">PSBT manipulation — exercised by every interactive-tx round.</p>
+        <div class="metrics">
+          <div class="metric pct-high">
+            <div class="metric-label"><span>Function</span><span>69.49%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:69.49%"></div></div>
+            <div class="raw">41 / 59</div>
+          </div>
+          <div class="metric pct-mid">
+            <div class="metric-label"><span>Line</span><span>53.14%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:53.14%"></div></div>
+            <div class="raw">381 / 717</div>
+          </div>
+          <div class="metric pct-mid">
+            <div class="metric-label"><span>Region</span><span>32.48%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:32.48%"></div></div>
+            <div class="raw">370 / 1139</div>
+          </div>
+          <div class="metric pct-low">
+            <div class="metric-label"><span>Branch</span><span>24.65%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:24.65%"></div></div>
+            <div class="raw">107 / 434</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="file">
+        <div class="file-head">
+          <div class="file-name"><a href="coverage/cln/common/psbt_open.c.html">common/psbt_open.c</a></div>
+        </div>
+        <p class="file-note">PSBT helpers specific to dual-funding.</p>
+        <div class="metrics">
+          <div class="metric pct-high">
+            <div class="metric-label"><span>Function</span><span>64.52%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:64.52%"></div></div>
+            <div class="raw">20 / 31</div>
+          </div>
+          <div class="metric pct-high">
+            <div class="metric-label"><span>Line</span><span>62.83%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:62.83%"></div></div>
+            <div class="raw">235 / 374</div>
+          </div>
+          <div class="metric pct-mid">
+            <div class="metric-label"><span>Region</span><span>45.67%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:45.67%"></div></div>
+            <div class="raw">211 / 462</div>
+          </div>
+          <div class="metric pct-mid">
+            <div class="metric-label"><span>Branch</span><span>50.00%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:50.00%"></div></div>
+            <div class="raw">70 / 140</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="file">
+        <div class="file-head">
+          <div class="file-name"><a href="coverage/cln/common/peer_io.c.html">common/peer_io.c</a></div>
+        </div>
+        <p class="file-note">Read/write peer wire messages — every BOLT 2 message hits this.</p>
+        <div class="metrics">
+          <div class="metric pct-high">
+            <div class="metric-label"><span>Function</span><span>100.00%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:100%"></div></div>
+            <div class="raw">2 / 2</div>
+          </div>
+          <div class="metric pct-high">
+            <div class="metric-label"><span>Line</span><span>100.00%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:100%"></div></div>
+            <div class="raw">11 / 11</div>
+          </div>
+          <div class="metric pct-high">
+            <div class="metric-label"><span>Region</span><span>100.00%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:100%"></div></div>
+            <div class="raw">7 / 7</div>
+          </div>
+          <div class="metric pct-high">
+            <div class="metric-label"><span>Branch</span><span>100.00%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:100%"></div></div>
+            <div class="raw">2 / 2</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="file">
+        <div class="file-head">
+          <div class="file-name"><a href="coverage/cln/common/channel_id.c.html">common/channel_id.c</a></div>
+        </div>
+        <p class="file-note">Channel-id derivation (BOLT 2 §6.1).</p>
+        <div class="metrics">
+          <div class="metric pct-high">
+            <div class="metric-label"><span>Function</span><span>71.43%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:71.43%"></div></div>
+            <div class="raw">5 / 7</div>
+          </div>
+          <div class="metric pct-high">
+            <div class="metric-label"><span>Line</span><span>76.19%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:76.19%"></div></div>
+            <div class="raw">32 / 42</div>
+          </div>
+          <div class="metric pct-high">
+            <div class="metric-label"><span>Region</span><span>70.37%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:70.37%"></div></div>
+            <div class="raw">19 / 27</div>
+          </div>
+          <div class="metric pct-mid">
+            <div class="metric-label"><span>Branch</span><span>50.00%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:50.00%"></div></div>
+            <div class="raw">2 / 4</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="file">
+        <div class="file-head">
+          <div class="file-name"><a href="coverage/cln/wire/peer_wire.c.html">wire/peer_wire.c</a></div>
+        </div>
+        <p class="file-note">BOLT 1 wire framing — every peer message.</p>
+        <div class="metrics">
+          <div class="metric pct-high">
+            <div class="metric-label"><span>Function</span><span>100.00%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:100%"></div></div>
+            <div class="raw">5 / 5</div>
+          </div>
+          <div class="metric pct-high">
+            <div class="metric-label"><span>Line</span><span>81.73%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:81.73%"></div></div>
+            <div class="raw">161 / 197</div>
+          </div>
+          <div class="metric pct-high">
+            <div class="metric-label"><span>Region</span><span>77.08%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:77.08%"></div></div>
+            <div class="raw">148 / 192</div>
+          </div>
+          <div class="metric pct-high">
+            <div class="metric-label"><span>Branch</span><span>62.35%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:62.35%"></div></div>
+            <div class="raw">207 / 332</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="file">
+        <div class="file-head">
+          <div class="file-name"><a href="coverage/cln/common/interactivetx.c.html">common/interactivetx.c</a></div>
+        </div>
+        <p class="file-note">Splice-only interactive-tx (channeld); 0% expected — out of scope for this scenario.</p>
+        <div class="metrics">
+          <div class="metric pct-low">
+            <div class="metric-label"><span>Function</span><span>0.00%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:0%"></div></div>
+            <div class="raw">0 / 8</div>
+          </div>
+          <div class="metric pct-low">
+            <div class="metric-label"><span>Line</span><span>0.00%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:0%"></div></div>
+            <div class="raw">0 / 556</div>
+          </div>
+          <div class="metric pct-low">
+            <div class="metric-label"><span>Region</span><span>0.00%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:0%"></div></div>
+            <div class="raw">0 / 578</div>
+          </div>
+          <div class="metric pct-low">
+            <div class="metric-label"><span>Branch</span><span>0.00%</span></div>
+            <div class="bar"><div class="bar-fill" style="width:0%"></div></div>
+            <div class="raw">0 / 372</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <h2>How to read these numbers</h2>
+    <div class="callout">
+      <ul>
+        <li><strong style="color:var(--high)">High (≥60%)</strong> — the harness is reaching the intended code paths well.</li>
+        <li><strong style="color:var(--mid)">Partial (25–60%)</strong> — remaining lines are error paths, opener-only branches (CLN plays accepter in this scenario), or feature-gated code (lease / liquidity ads).</li>
+        <li><strong style="color:var(--low)">Low (&lt;25%)</strong> — code that needs a different scenario to reach (e.g. <code>interactivetx.c</code> is splice-only, reachable by a future splice scenario).</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>What is NOT in this report</h2>
+    <div class="callout">
+      <p>The full LLVM coverage report covers 529 files at ~5% line coverage overall. The other ~520 files (<em>gossipd, hsmd, channeld HTLC code, plugins, RPC, etc.</em>) are <strong>unreachable</strong> from the dual-funding peer-message harness by design and are not informative.</p>
+      <p style="margin-top:.9rem">Files where the dual-funding harness <em>could</em> push coverage higher with additional work (itemised in the proposal timeline):</p>
+      <ul>
+        <li><code>openingd/dualopend.c</code> — currently 43.54%; ceiling estimated at ~60–65% with a <em>CLN-as-opener</em> scenario.</li>
+        <li><code>common/interactivetx.c</code> — currently 0%; reachable only via splice scenarios (Phase 6, BOLT 2).</li>
+      </ul>
+      <div class="links">
+        <a href="full-report.html">→ Full LLVM coverage report (all 529 files)</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Generated 2026-04-20 from
+    <code>/home/surajangurajnaidu/cln-coverage-report2/html/index.html</code>
+    · LLVM source-based coverage (<code>llvm-cov show</code> v18)
+    · Machine: GCP n2-standard-4 (asia-south1-b)
+  </footer>
+
+</div>
+</body>
+</html>
